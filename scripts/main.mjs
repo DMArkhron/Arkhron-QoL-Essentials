@@ -1,4 +1,4 @@
-import {MODES,createClock,readClock,displayClock,changeClock,visibleClocks} from "./model.mjs";
+import {MODES,createClock,readClock,displayClock,changeClock,visibleClocks,clampHudPosition} from "./model.mjs";
 const ID="arkhron-qol";
 const {ApplicationV2,HandlebarsApplicationMixin,DialogV2}=foundry.applications.api;
 const Base=HandlebarsApplicationMixin(ApplicationV2);
@@ -10,6 +10,8 @@ const privateList=()=>isGM()?(prefs("privateClocks")[worldKey()]??[]):[];
 const publicList=()=>prefs("publicClocks")??[];
 const clocks=()=>visibleClocks(publicList(),privateList(),isGM());
 let panel,hud,queue=Promise.resolve(),audio,seen=new Map(),interval;
+let positions={},positionQueue=Promise.resolve(),drag=null,hudPending=false;
+const layoutKey=()=>worldKey()+":"+game.user.id;
 const safe=fn=>{queue=queue.then(fn).catch(error=>{console.error(ID,error);ui.notifications.error("Não foi possível salvar o relógio.");});return queue;};
 async function savePrivate(list){const values=foundry.utils.deepClone(prefs("privateClocks"));values[worldKey()]=list;await game.settings.set(ID,"privateClocks",values);}
 async function saveList(list,pub){if(pub)await game.settings.set(ID,"publicClocks",list);else await savePrivate(list);}
@@ -38,17 +40,56 @@ function tick(checkAlarms=true){
   for(const id of seen.keys())if(!byId.has(id))seen.delete(id);
 }
 function make(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
+function savePositions(){
+  const snapshot={...positions},key=layoutKey();
+  positionQueue=positionQueue.then(async()=>{const all=foundry.utils.deepClone(prefs("hudPositions"));all[key]=snapshot;await game.settings.set(ID,"hudPositions",all);}).catch(error=>{console.error(ID,error);ui.notifications.warn("Não foi possível memorizar a posição dos relógios.");});
+}
+function setHudPosition(row,pos){
+  const clamped=clampHudPosition(pos,{width:innerWidth,height:innerHeight},{width:row.offsetWidth,height:row.offsetHeight});
+  row.style.left=clamped.x+"px";row.style.top=clamped.y+"px";return clamped;
+}
+function bindDrag(row,handle,id){
+  handle.addEventListener("pointerdown",event=>{
+    if(event.button!==0||drag)return;
+    event.preventDefault();event.stopPropagation();
+    const r=row.getBoundingClientRect();row.classList.add("aq-positioned","aq-dragging");hud.append(row);
+    setHudPosition(row,{x:r.left,y:r.top});
+    drag={id,row,pointer:event.pointerId,dx:event.clientX-r.left,dy:event.clientY-r.top,moved:false,startX:event.clientX,startY:event.clientY};
+    handle.setPointerCapture(event.pointerId);
+  });
+  handle.addEventListener("pointermove",event=>{
+    if(drag?.pointer!==event.pointerId||drag.row!==row)return;
+    event.preventDefault();event.stopPropagation();
+    if(Math.abs(event.clientX-drag.startX)+Math.abs(event.clientY-drag.startY)>3)drag.moved=true;
+    if(drag.moved)setHudPosition(row,{x:event.clientX-drag.dx,y:event.clientY-drag.dy});
+  });
+  const finish=event=>{
+    if(drag?.pointer!==event.pointerId||drag.row!==row)return;
+    event.stopPropagation();const moved=drag.moved;drag=null;row.classList.remove("aq-dragging");
+    if(handle.hasPointerCapture(event.pointerId))handle.releasePointerCapture(event.pointerId);
+    if(moved){positions[id]={x:parseFloat(row.style.left),y:parseFloat(row.style.top)};savePositions();}
+    if(hudPending||!moved){hudPending=false;renderHud();}
+  };
+  handle.addEventListener("pointerup",finish);handle.addEventListener("pointercancel",finish);handle.addEventListener("lostpointercapture",finish);
+  handle.addEventListener("click",event=>event.stopPropagation());
+  handle.addEventListener("contextmenu",event=>{event.preventDefault();event.stopPropagation();});
+}
 function renderHud(){
+  if(drag){hudPending=true;return;}
   hud?.remove();hud=null;
-  const list=publicList();if(!prefs("showHud")||!list.length)return;
-  hud=make("aside","aq-hud");hud.setAttribute("aria-label","Relógios compartilhados");
+  const list=clocks();if(!prefs("showHud")||!list.length)return;
+  hud=make("aside","aq-hud");hud.setAttribute("aria-label","Relógios da sessão");
+  const defaults=make("div","aq-hud-default");hud.append(defaults);document.body.append(hud);
   for(const c of list){
     const row=make("div","aq-hud-clock");row.dataset.clock=c.id;
-    row.append(make("span","aq-hud-title",c.title));const value=make("strong","aq-hud-value");value.dataset.value="";row.append(value);const status=make("small","aq-status");status.dataset.status="";row.append(status);
+    const handle=make("div","aq-hud-handle");handle.title="Arraste para mover este relógio";const grip=make("i","fa-solid fa-grip-vertical");grip.setAttribute("aria-hidden","true");handle.append(grip,make("span","aq-hud-title",c.title));
+    if(!c.public){const lock=make("i","fa-solid fa-lock");lock.title="Privado";handle.append(lock);}
+    row.append(handle);const value=make("strong","aq-hud-value");value.dataset.value="";row.append(value);const status=make("small","aq-status");status.dataset.status="";row.append(status);
     if(c.mode==="countdown"||c.mode==="counter"&&c.target){const track=make("div","aq-progress");const b=make("span");b.dataset.progress="";track.append(b);row.append(track);}
-    hud.append(row);
+    if(positions[c.id]){row.classList.add("aq-positioned");hud.append(row);setHudPosition(row,positions[c.id]);}else defaults.append(row);
+    bindDrag(row,handle,c.id);
   }
-  document.body.append(hud);tick(false);
+  tick(false);
 }
 function refresh(){renderHud();if(panel?.rendered)panel.render();tick();}
 async function mutate(id,action){
@@ -70,6 +111,7 @@ class ClockPanel extends Base{
   async _prepareContext(){return {gm:isGM(),clocks:clocks().map(c=>({...c,...displayClock(c,now()),modeName:MODES[c.mode],counter:c.mode==="counter",progressBar:c.mode==="countdown"||c.mode==="counter"&&c.target,stepLabel:c.step}))};}
   _onRender(context,options){
     super._onRender(context,options);const root=this.element;
+    root.querySelector("[data-reset-layout]")?.addEventListener("click",()=>{positions={};savePositions();renderHud();});
     const form=root.querySelector("[data-create]");
     if(form){
       const toggle=()=>{const m=form.elements.mode.value;form.querySelector("[data-duration]").hidden=m!=="countdown";form.querySelector("[data-counter]").hidden=m!=="counter";form.querySelector("[data-start]").hidden=m==="counter";};
@@ -89,7 +131,8 @@ function openClocks(){unlockAudio();panel??=new ClockPanel();panel.render({force
 Hooks.once("init",()=>{
   game.settings.register(ID,"publicClocks",{scope:"world",config:false,type:Array,default:[],onChange:refresh});
   game.settings.register(ID,"privateClocks",{scope:"client",config:false,type:Object,default:{},onChange:refresh});
-  game.settings.register(ID,"showHud",{name:"Exibir relógios na cena",hint:"Mostra os relógios públicos em um painel discreto.",scope:"client",config:true,type:Boolean,default:true,onChange:renderHud});
+  game.settings.register(ID,"hudPositions",{scope:"client",config:false,type:Object,default:{}});
+  game.settings.register(ID,"showHud",{name:"Exibir relógios na cena",hint:"Mostra os relógios disponíveis em um painel móvel.",scope:"client",config:true,type:Boolean,default:true,onChange:renderHud});
   game.settings.register(ID,"sound",{name:"Som dos alarmes",hint:"Reproduzir um toque quando um relógio com alarme for concluído.",scope:"client",config:true,type:Boolean,default:true});
 });
-Hooks.once("ready",()=>{game.modules.get(ID).api={openClocks};document.addEventListener("pointerdown",unlockAudio,{once:true});renderHud();tick();interval=setInterval(tick,250);});
+Hooks.once("ready",()=>{game.modules.get(ID).api={openClocks};positions={...(prefs("hudPositions")[layoutKey()]??{})};document.addEventListener("pointerdown",unlockAudio,{once:true});window.addEventListener("resize",()=>{if(!drag)renderHud();});renderHud();tick();interval=setInterval(tick,250);});

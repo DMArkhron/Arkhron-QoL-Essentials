@@ -43,3 +43,7 @@ export function changeClock(c,action,now){
 export function visibleClocks(publicClocks,privateClocks,isGM){
   return [...publicClocks.map(c=>({...c,public:true})),...(isGM?privateClocks.filter(c=>!publicClocks.some(p=>p.id===c.id)).map(c=>({...c,public:false})):[])];
 }
+export function clampHudPosition(position,viewport,card){
+  const limit=(v,max)=>Math.round(Math.max(0,Math.min(Math.max(0,max),Number.isFinite(v)?v:0)));
+  return {x:limit(position.x,viewport.width-card.width),y:limit(position.y,viewport.height-card.height)};
+}

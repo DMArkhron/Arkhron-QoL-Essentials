@@ -20,7 +20,13 @@
 .aq-actions{display:flex;gap:6px}.aq-actions button{flex:1;font-size:11px;white-space:nowrap}.aq-actions button:first-child{flex:2}
 .aq-clock.is-done,.aq-hud-clock.is-done{border-color:#e18484}.aq-clock.is-done .aq-value,.aq-hud-clock.is-done .aq-hud-value{color:#ff9d9d}
 .aq-empty{padding:25px;text-align:center;color:#aab1bf}.aq-empty i{font-size:26px}
-.aq-hud{position:fixed;top:104px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-width:min(65vw,850px);z-index:6;pointer-events:none}
+.aq-hud{position:fixed;inset:0;z-index:6;pointer-events:none}
+.aq-hud-default{position:absolute;top:104px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:7px;width:max-content;max-width:min(65vw,850px);pointer-events:none}
 .aq-hud-clock{display:grid;gap:5px;min-width:115px;max-width:200px;padding:9px 12px;border:1px solid #d5b26c88;border-radius:8px;background:#171b22eb;box-shadow:0 3px 12px #0009;color:#fff;text-align:center}
 .aq-hud-title{font-weight:700;font-size:12px;overflow-wrap:anywhere}.aq-hud-value{font-size:26px}.aq-hud-clock .aq-status{font-size:10px}
 .aq-panel [hidden]{display:none!important}
+.aq-hud-clock.aq-positioned{position:absolute;width:max-content;max-width:200px}
+.aq-hud-handle{display:flex;justify-content:center;align-items:center;gap:6px;pointer-events:auto;cursor:grab;touch-action:none;user-select:none;min-height:19px}
+.aq-hud-handle i{font-size:10px;color:#d8b66d99}.aq-hud-handle:hover i{color:#f1d28c}
+.aq-hud-clock.aq-dragging{z-index:2;outline:1px solid #efd090}.aq-hud-clock.aq-dragging .aq-hud-handle{cursor:grabbing}
+.aq-heading [data-reset-layout]{width:auto;font-size:11px;padding:4px 8px}

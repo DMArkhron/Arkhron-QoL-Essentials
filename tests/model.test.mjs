@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {createClock,readClock,changeClock,displayClock,visibleClocks} from "../scripts/model.mjs";
+import {createClock,readClock,changeClock,displayClock,visibleClocks,clampHudPosition} from "../scripts/model.mjs";
 test("countdown sync and expiry",()=>{
  const c=createClock({mode:"countdown",durationMs:30000,autoStart:true},"one",1000);
  assert.equal(displayClock(c,12500).text,"00:19");assert.equal(readClock(c,31000).done,true);
@@ -22,4 +22,10 @@ test("counter target and reset",()=>{
 test("private clocks never enter player view",()=>{
  assert.deepEqual(visibleClocks([{id:"public"}],[{id:"secret"}],false).map(c=>c.id),["public"]);
  assert.deepEqual(visibleClocks([{id:"public"}],[{id:"secret"}],true).map(c=>c.id),["public","secret"]);
+});
+test("HUD drag keeps the clock in viewport and adapts to smaller screen",()=>{
+ const card={width:150,height:100};
+ assert.deepEqual(clampHudPosition({x:320,y:240},{width:800,height:600},card),{x:320,y:240});
+ assert.deepEqual(clampHudPosition({x:900,y:-20},{width:800,height:600},card),{x:650,y:0});
+ assert.deepEqual(clampHudPosition({x:700,y:500},{width:600,height:400},card),{x:450,y:300});
 });

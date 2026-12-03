@@ -1,5 +1,5 @@
 <section class="aq-panel">
-  <header class="aq-heading"><div><h2><i class="fa-solid fa-hourglass-half"></i> Relógios da sessão</h2><small>Tempo real · turnos · recursos</small></div><span class="aq-badge">{{clocks.length}} relógios</span></header>
+  <header class="aq-heading"><div><h2><i class="fa-solid fa-hourglass-half"></i> Relógios da sessão</h2><small>Tempo real · turnos · recursos</small></div><span class="aq-badge">{{clocks.length}} relógios</span><button type="button" data-reset-layout title="Restaurar posições dos relógios na sua tela"><i class="fa-solid fa-arrows-rotate"></i> Posições</button></header>
   {{#if gm}}
   <form data-create class="aq-create">
     <label>Nome<input name="title" maxlength="100" placeholder="Ex.: Decisão do grupo"></label>
@@ -9,7 +9,7 @@
       <div class="aq-presets"><button type="button" data-preset="1">1 min</button><button type="button" data-preset="3">3 min</button><button type="button" data-preset="5">5 min</button><button type="button" data-preset="10">10 min</button><button type="button" data-preset="15">15 min</button></div>
     </div>
     <div data-counter hidden class="aq-fields"><label>Inicial<input type="number" name="initial" min="0" max="999999" value="0"></label><label>Meta (0 = sem meta)<input type="number" name="target" min="0" max="999999" value="6"></label><label>Passo<input type="number" name="step" min="1" max="99999" value="1"></label></div>
-    <div class="aq-options"><label><input type="checkbox" name="shared" checked> Público</label><label><input type="checkbox" name="alarm" checked> Alarme</label><label data-start><input type="checkbox" name="autoStart" checked> Iniciar agora</label></div>
+    <div class="aq-options"><label><input type="checkbox" name="shared"> Público</label><label><input type="checkbox" name="alarm" checked> Alarme</label><label data-start><input type="checkbox" name="autoStart" checked> Iniciar agora</label></div>
     <button type="submit" class="aq-primary"><i class="fa-solid fa-plus"></i> Criar relógio</button>
   </form>
   {{/if}}
