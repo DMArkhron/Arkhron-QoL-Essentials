@@ -1,0 +1,26 @@
+.aq-app .window-content{overflow:hidden;padding:14px}
+.aq-panel{height:100%;min-height:0;display:flex;flex-direction:column;gap:12px;color:#eef0f4}
+.aq-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.aq-heading h2{font-size:19px;font-weight:700;margin:0;border:0}
+.aq-heading h2 i{color:#d7ba77}.aq-heading small,.aq-clock small{color:#aab1bf;font-size:11px}
+.aq-badge{border:1px solid #d7ba7755;border-radius:20px;padding:5px 9px;color:#ebd29c;font-size:11px}
+.aq-create{display:grid;gap:8px;padding:12px;border:1px solid #ffffff25;border-radius:10px;background:#1b2028}
+.aq-create label{display:grid;gap:4px;font-weight:600;font-size:12px}
+.aq-fields{display:flex;gap:8px}.aq-fields label{flex:1;min-width:0}.aq-presets{display:flex;gap:5px;margin-top:7px}
+.aq-presets button{flex:1;font-size:11px;padding:3px;min-height:25px}
+.aq-options{display:flex;flex-wrap:wrap;gap:12px}.aq-options label{display:flex;align-items:center;gap:5px}
+.aq-create .aq-primary{background:#355849;color:#fff;border:1px solid #83b596}
+.aq-list{display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1;min-height:0}
+.aq-clock{display:grid;gap:7px;padding:12px;background:#1b2028;border:1px solid #ffffff20;border-radius:9px}
+.aq-clock header{display:flex;justify-content:space-between;gap:8px;align-items:center}.aq-clock header div{display:grid;gap:3px;min-width:0}
+.aq-clock header strong{overflow-wrap:anywhere;font-size:14px}.aq-clock header button{width:28px;min-height:28px;color:#ffb6b6}
+.aq-value,.aq-hud-value{font-variant-numeric:tabular-nums;line-height:1;letter-spacing:.025em;color:#f1d28c}
+.aq-value{font-size:36px;text-align:center}.aq-status{text-align:center;color:#abb4bf;font-size:11px}
+.aq-progress{height:5px;border-radius:5px;overflow:hidden;background:#ffffff18}.aq-progress span{display:block;height:100%;background:#d8b66d;border-radius:5px}
+.aq-actions{display:flex;gap:6px}.aq-actions button{flex:1;font-size:11px;white-space:nowrap}.aq-actions button:first-child{flex:2}
+.aq-clock.is-done,.aq-hud-clock.is-done{border-color:#e18484}.aq-clock.is-done .aq-value,.aq-hud-clock.is-done .aq-hud-value{color:#ff9d9d}
+.aq-empty{padding:25px;text-align:center;color:#aab1bf}.aq-empty i{font-size:26px}
+.aq-hud{position:fixed;top:104px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-width:min(65vw,850px);z-index:6;pointer-events:none}
+.aq-hud-clock{display:grid;gap:5px;min-width:115px;max-width:200px;padding:9px 12px;border:1px solid #d5b26c88;border-radius:8px;background:#171b22eb;box-shadow:0 3px 12px #0009;color:#fff;text-align:center}
+.aq-hud-title{font-weight:700;font-size:12px;overflow-wrap:anywhere}.aq-hud-value{font-size:26px}.aq-hud-clock .aq-status{font-size:10px}
+.aq-panel [hidden]{display:none!important}
