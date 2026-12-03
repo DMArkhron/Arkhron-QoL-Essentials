@@ -1,312 +1,59 @@
-export const LANGUAGES={"pt-BR":"Português (Brasil)",en:"English",es:"Español",ru:"Русский"};
+export const LANGUAGES=Object.freeze({"pt-BR":"Português (Brasil)",en:"English",es:"Español",ru:"Русский",de:"Deutsch",fr:"Français",it:"Italiano"});
+const languageIndex=language=>Math.max(0,Object.keys(LANGUAGES).indexOf(language));
 const rows=[
-  [
-    "Relógios da sessão",
-    "Session clocks",
-    "Relojes de sesión",
-    "Часы сессии"
-  ],
-  [
-    "Tempo real · turnos · recursos",
-    "Real time · turns · resources",
-    "Tiempo real · turnos · recursos",
-    "Реальное время · ходы · ресурсы"
-  ],
-  [
-    "relógios",
-    "clocks",
-    "relojes",
-    "часов"
-  ],
-  [
-    "Restaurar posições dos relógios na sua tela",
-    "Restore clock positions on your screen",
-    "Restaurar posiciones de los relojes en tu pantalla",
-    "Восстановить позиции часов на экране"
-  ],
-  [
-    "Posições",
-    "Positions",
-    "Posiciones",
-    "Позиции"
-  ],
-  [
-    "Nome",
-    "Name",
-    "Nombre",
-    "Название"
-  ],
-  [
-    "Ex.: Decisão do grupo",
-    "E.g. Party decision",
-    "Ej.: Decisión del grupo",
-    "Напр.: Решение группы"
-  ],
-  [
-    "Tipo",
-    "Type",
-    "Tipo",
-    "Тип"
-  ],
-  [
-    "Temporizador / alarme",
-    "Timer / alarm",
-    "Temporizador / alarma",
-    "Таймер / сигнал"
-  ],
-  [
-    "Cronômetro crescente",
-    "Stopwatch",
-    "Cronómetro ascendente",
-    "Секундомер"
-  ],
-  [
-    "Contador manual",
-    "Manual counter",
-    "Contador manual",
-    "Ручной счётчик"
-  ],
-  [
-    "Minutos",
-    "Minutes",
-    "Minutos",
-    "Минуты"
-  ],
-  [
-    "Segundos",
-    "Seconds",
-    "Segundos",
-    "Секунды"
-  ],
-  [
-    "Inicial",
-    "Initial",
-    "Inicial",
-    "Начальное"
-  ],
-  [
-    "Meta (0 = sem meta)",
-    "Target (0 = no target)",
-    "Meta (0 = sin meta)",
-    "Цель (0 = без цели)"
-  ],
-  [
-    "Passo",
-    "Step",
-    "Paso",
-    "Шаг"
-  ],
-  [
-    "Público",
-    "Public",
-    "Público",
-    "Публичный"
-  ],
-  [
-    "Privado",
-    "Private",
-    "Privado",
-    "Личный"
-  ],
-  [
-    "Alarme",
-    "Alarm",
-    "Alarma",
-    "Сигнал"
-  ],
-  [
-    "Iniciar agora",
-    "Start now",
-    "Iniciar ahora",
-    "Запустить сейчас"
-  ],
-  [
-    "Criar relógio",
-    "Create clock",
-    "Crear reloj",
-    "Создать часы"
-  ],
-  [
-    "Excluir",
-    "Delete",
-    "Eliminar",
-    "Удалить"
-  ],
-  [
-    "Iniciar",
-    "Start",
-    "Iniciar",
-    "Запустить"
-  ],
-  [
-    "Pausar",
-    "Pause",
-    "Pausar",
-    "Пауза"
-  ],
-  [
-    "Iniciar / retomar",
-    "Start / resume",
-    "Iniciar / reanudar",
-    "Запустить / продолжить"
-  ],
-  [
-    "Reiniciar e começar",
-    "Restart and start",
-    "Reiniciar y comenzar",
-    "Перезапустить"
-  ],
-  [
-    "Zerar / restaurar valor inicial",
-    "Reset / restore initial value",
-    "Restablecer valor inicial",
-    "Сбросить / восстановить начальное значение"
-  ],
-  [
-    "Alternar público/privado",
-    "Toggle public/private",
-    "Alternar público/privado",
-    "Переключить публичный/личный"
-  ],
-  [
-    "Alternar alarme",
-    "Toggle alarm",
-    "Alternar alarma",
-    "Переключить сигнал"
-  ],
-  [
-    "Crie um relógio para iniciar a sessão.",
-    "Create a clock to start the session.",
-    "Crea un reloj para iniciar la sesión.",
-    "Создайте часы для начала сессии."
-  ],
-  [
-    "Nenhum relógio compartilhado pelo mestre.",
-    "No clocks shared by the GM.",
-    "Ningún reloj compartido por el DJ.",
-    "Ведущий не поделился часами."
-  ],
-  [
-    "Não foi possível salvar o relógio.",
-    "Could not save the clock.",
-    "No se pudo guardar el reloj.",
-    "Не удалось сохранить часы."
-  ],
-  [
-    "Não foi possível memorizar a posição dos relógios.",
-    "Could not save clock positions.",
-    "No se pudieron guardar las posiciones.",
-    "Не удалось сохранить позиции часов."
-  ],
-  [
-    "Arraste para mover este relógio",
-    "Drag to move this clock",
-    "Arrastra para mover este reloj",
-    "Перетащите, чтобы переместить часы"
-  ],
-  [
-    "Arkhron — Relógios",
-    "Arkhron — Clocks",
-    "Arkhron — Relojes",
-    "Arkhron — Часы"
-  ],
-  [
-    "Informe ao menos um segundo.",
-    "Enter at least one second.",
-    "Introduce al menos un segundo.",
-    "Введите хотя бы одну секунду."
-  ],
-  [
-    "Excluir relógio?",
-    "Delete clock?",
-    "¿Eliminar reloj?",
-    "Удалить часы?"
-  ],
-  [
-    "Remover este relógio do painel?",
-    "Remove this clock from the panel?",
-    "¿Eliminar este reloj del panel?",
-    "Удалить эти часы с панели?"
-  ],
-  [
-    "Exibir relógios na cena",
-    "Show clocks on scene",
-    "Mostrar relojes en la escena",
-    "Показывать часы на сцене"
-  ],
-  [
-    "Mostra os relógios disponíveis em um painel móvel.",
-    "Shows available clocks in a movable panel.",
-    "Muestra los relojes disponibles en un panel móvil.",
-    "Показывает доступные часы в перемещаемой панели."
-  ],
-  [
-    "Som dos alarmes",
-    "Alarm sound",
-    "Sonido de alarmas",
-    "Звук сигналов"
-  ],
-  [
-    "Reproduzir um toque quando um relógio com alarme for concluído.",
-    "Play a chime when an enabled clock alarm completes.",
-    "Reproducir un sonido al finalizar un reloj con alarma.",
-    "Воспроизводить сигнал при завершении часов с включённым сигналом."
-  ],
-  [
-    "concluído!",
-    "complete!",
-    "¡completado!",
-    "завершено!"
-  ],
-  [
-    "Temporizador",
-    "Timer",
-    "Temporizador",
-    "Таймер"
-  ],
-  [
-    "Cronômetro",
-    "Stopwatch",
-    "Cronómetro",
-    "Секундомер"
-  ],
-  [
-    "Contador",
-    "Counter",
-    "Contador",
-    "Счётчик"
-  ],
-  [
-    "Concluído",
-    "Complete",
-    "Completado",
-    "Завершено"
-  ],
-  [
-    "Contagem manual",
-    "Manual count",
-    "Recuento manual",
-    "Ручной счёт"
-  ],
-  [
-    "Em andamento",
-    "Running",
-    "En curso",
-    "В процессе"
-  ],
-  [
-    "Pausado",
-    "Paused",
-    "Pausado",
-    "Приостановлено"
-  ],
-  [
-    "Pronto",
-    "Ready",
-    "Listo",
-    "Готово"
-  ]
+["Relógios da sessão","Session clocks","Relojes de sesión","Часы сессии","Zeitmesser der Sitzung","Chronos de la séance","Orologi della sessione"],
+["Tempo real · turnos · recursos","Real time · turns · resources","Tiempo real · turnos · recursos","Реальное время · ходы · ресурсы","Echtzeit · Züge · Ressourcen","Temps réel · tours · ressources","Tempo reale · turni · risorse"],
+["relógios","clocks","relojes","часов","Zeitmesser","chronos","orologi"],
+["Restaurar posições dos relógios na sua tela","Restore clock positions on your screen","Restaurar posiciones de los relojes en tu pantalla","Восстановить позиции часов на экране","Positionen der Zeitmesser auf deinem Bildschirm zurücksetzen","Réinitialiser les positions des chronos sur votre écran","Ripristina le posizioni degli orologi sul tuo schermo"],
+["Posições","Positions","Posiciones","Позиции","Positionen","Positions","Posizioni"],
+["Nome","Name","Nombre","Название","Name","Nom","Nome"],
+["Ex.: Decisão do grupo","E.g. Party decision","Ej.: Decisión del grupo","Напр.: Решение группы","Z. B. Gruppenentscheidung","Ex. : décision du groupe","Es.: decisione del gruppo"],
+["Tipo","Type","Tipo","Тип","Typ","Type","Tipo"],
+["Temporizador / alarme","Timer / alarm","Temporizador / alarma","Таймер / сигнал","Timer / Alarm","Minuteur / alarme","Timer / allarme"],
+["Cronômetro crescente","Stopwatch","Cronómetro ascendente","Секундомер","Stoppuhr","Chronomètre","Cronometro"],
+["Contador manual","Manual counter","Contador manual","Ручной счётчик","Manueller Zähler","Compteur manuel","Contatore manuale"],
+["Minutos","Minutes","Minutos","Минуты","Minuten","Minutes","Minuti"],
+["Segundos","Seconds","Segundos","Секунды","Sekunden","Secondes","Secondi"],
+["Inicial","Initial","Inicial","Начальное","Startwert","Valeur initiale","Valore iniziale"],
+["Meta (0 = sem meta)","Target (0 = no target)","Meta (0 = sin meta)","Цель (0 = без цели)","Ziel (0 = kein Ziel)","Objectif (0 = aucun)","Obiettivo (0 = nessuno)"],
+["Passo","Step","Paso","Шаг","Schrittweite","Incrément","Incremento"],
+["Público","Public","Público","Публичный","Öffentlich","Public","Pubblico"],
+["Privado","Private","Privado","Личный","Privat","Privé","Privato"],
+["Alarme","Alarm","Alarma","Сигнал","Alarm","Alarme","Allarme"],
+["Iniciar agora","Start now","Iniciar ahora","Запустить сейчас","Jetzt starten","Démarrer maintenant","Avvia ora"],
+["Criar relógio","Create clock","Crear reloj","Создать часы","Zeitmesser erstellen","Créer un chrono","Crea orologio"],
+["Excluir","Delete","Eliminar","Удалить","Löschen","Supprimer","Elimina"],
+["Iniciar","Start","Iniciar","Запустить","Starten","Démarrer","Avvia"],
+["Pausar","Pause","Pausar","Пауза","Pausieren","Mettre en pause","Pausa"],
+["Iniciar / retomar","Start / resume","Iniciar / reanudar","Запустить / продолжить","Starten / fortsetzen","Démarrer / reprendre","Avvia / riprendi"],
+["Reiniciar e começar","Restart and start","Reiniciar y comenzar","Перезапустить","Neustarten","Redémarrer","Riavvia"],
+["Zerar / restaurar valor inicial","Reset / restore initial value","Restablecer valor inicial","Сбросить / восстановить начальное значение","Zurücksetzen / Startwert wiederherstellen","Réinitialiser / restaurer la valeur initiale","Azzera / ripristina valore iniziale"],
+["Alternar público/privado","Toggle public/private","Alternar público/privado","Переключить публичный/личный","Öffentlich/privat umschalten","Basculer public/privé","Alterna pubblico/privato"],
+["Alternar alarme","Toggle alarm","Alternar alarma","Переключить сигнал","Alarm umschalten","Activer/désactiver l’alarme","Attiva/disattiva allarme"],
+["Crie um relógio para iniciar a sessão.","Create a clock to start the session.","Crea un reloj para iniciar la sesión.","Создайте часы для начала сессии.","Erstelle einen Zeitmesser, um die Sitzung zu beginnen.","Créez un chrono pour commencer la séance.","Crea un orologio per iniziare la sessione."],
+["Nenhum relógio compartilhado pelo mestre.","No clocks shared by the GM.","Ningún reloj compartido por el DJ.","Ведущий не поделился часами.","Keine Zeitmesser von der Spielleitung geteilt.","Aucun chrono partagé par le MJ.","Nessun orologio condiviso dal GM."],
+["Não foi possível salvar o relógio.","Could not save the clock.","No se pudo guardar el reloj.","Не удалось сохранить часы.","Zeitmesser konnte nicht gespeichert werden.","Impossible d’enregistrer le chrono.","Impossibile salvare l’orologio."],
+["Não foi possível memorizar a posição dos relógios.","Could not save clock positions.","No se pudieron guardar las posiciones.","Не удалось сохранить позиции часов.","Positionen konnten nicht gespeichert werden.","Impossible d’enregistrer les positions.","Impossibile salvare le posizioni."],
+["Arraste para mover este relógio","Drag to move this clock","Arrastra para mover este reloj","Перетащите, чтобы переместить часы","Ziehen, um diesen Zeitmesser zu verschieben","Faites glisser pour déplacer ce chrono","Trascina per spostare questo orologio"],
+["Arkhron — Relógios","Arkhron — Clocks","Arkhron — Relojes","Arkhron — Часы","Arkhron — Zeitmesser","Arkhron — Chronos","Arkhron — Orologi"],
+["Informe ao menos um segundo.","Enter at least one second.","Introduce al menos un segundo.","Введите хотя бы одну секунду.","Gib mindestens eine Sekunde ein.","Saisissez au moins une seconde.","Inserisci almeno un secondo."],
+["Excluir relógio?","Delete clock?","¿Eliminar reloj?","Удалить часы?","Zeitmesser löschen?","Supprimer le chrono ?","Eliminare l’orologio?"],
+["Remover este relógio do painel?","Remove this clock from the panel?","¿Eliminar este reloj del panel?","Удалить эти часы с панели?","Diesen Zeitmesser aus der Übersicht entfernen?","Retirer ce chrono du panneau ?","Rimuovere questo orologio dal pannello?"],
+["Exibir relógios na cena","Show clocks on scene","Mostrar relojes en la escena","Показывать часы на сцене","Zeitmesser in der Szene anzeigen","Afficher les chronos sur la scène","Mostra orologi nella scena"],
+["Mostra os relógios disponíveis em um painel móvel.","Shows available clocks in a movable panel.","Muestra los relojes disponibles en un panel móvil.","Показывает доступные часы в перемещаемой панели.","Zeigt verfügbare Zeitmesser in einem beweglichen Feld an.","Affiche les chronos disponibles dans un panneau déplaçable.","Mostra gli orologi disponibili in un pannello mobile."],
+["Som dos alarmes","Alarm sound","Sonido de alarmas","Звук сигналов","Alarmton","Son de l’alarme","Suono allarme"],
+["Reproduzir um toque quando um relógio com alarme for concluído.","Play a chime when an enabled clock alarm completes.","Reproducir un sonido al finalizar un reloj con alarma.","Воспроизводить сигнал при завершении часов с включённым сигналом.","Spielt einen Ton ab, wenn ein aktivierter Alarm endet.","Joue un son lorsque le chrono avec alarme activée se termine.","Riproduce un suono al termine di un orologio con allarme attivo."],
+["concluído!","complete!","¡completado!","завершено!","abgeschlossen!","terminé !","completato!"],
+["Temporizador","Timer","Temporizador","Таймер","Timer","Minuteur","Timer"],
+["Cronômetro","Stopwatch","Cronómetro","Секундомер","Stoppuhr","Chronomètre","Cronometro"],
+["Contador","Counter","Contador","Счётчик","Zähler","Compteur","Contatore"],
+["Concluído","Complete","Completado","Завершено","Abgeschlossen","Terminé","Completato"],
+["Contagem manual","Manual count","Recuento manual","Ручной счёт","Manuelle Zählung","Comptage manuel","Conteggio manuale"],
+["Em andamento","Running","En curso","В процессе","Läuft","En cours","In corso"],
+["Pausado","Paused","Pausado","Приостановлено","Pausiert","En pause","In pausa"],
+["Pronto","Ready","Listo","Готово","Bereit","Prêt","Pronto"]
 ];
 const dictionary=new Map(rows.map(r=>[r[0],r]));
-export function translate(key,language="pt-BR"){return dictionary.get(key)?.[{"pt-BR":0,en:1,es:2,ru:3}[language]??0]??key;}
-export const translationKeys=Object.freeze(rows.map(r=>r[0]));
+export const translationKeys=Object.freeze([...dictionary.keys()]);
+export function translate(key,language="pt-BR"){return dictionary.get(key)?.[languageIndex(language)]??key;}
+export function hasTranslation(key,language){return Object.hasOwn(LANGUAGES,language)&&typeof dictionary.get(key)?.[languageIndex(language)]==="string"&&!!dictionary.get(key)[languageIndex(language)].trim();}

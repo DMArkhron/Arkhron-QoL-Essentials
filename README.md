@@ -1,6 +1,6 @@
-# Arkhron — QoL Essentials v0.2.0
+# Arkhron — QoL Essentials v0.2.1
 
-Foundry VTT V14. Universal, incluindo OSE, DCC, Old Dragon, D&D e Fabula Ultima. Requer Arkhron Hub 0.5.0 ou superior.
+Foundry VTT V14. Universal, incluindo OSE, DCC, Old Dragon, D&D e Fabula Ultima. Requer Arkhron Hub 0.6.0 ou superior.
 
 ## Relógios da sessão
 
@@ -20,7 +20,7 @@ Instale pelo manifest:
 https://raw.githubusercontent.com/DMArkhron/Arkhron-QoL-Essentials/main/module.json
 ```
 
-Ou baixe o [ZIP v0.2.0](dist/arkhron-qol-v0.2.0.zip) e extraia `arkhron-qol` em `Data/modules`. Atualize e habilite Arkhron Hub, depois habilite QoL Essentials. Clique no dragão do Hub, depois no ícone de ampulheta. Não há botões em outras barras de ferramentas.
+Ou baixe o [ZIP v0.2.1](dist/arkhron-qol-v0.2.1.zip) e extraia `arkhron-qol` em `Data/modules`. Atualize e habilite Arkhron Hub, depois habilite QoL Essentials. Clique no dragão do Hub, depois no ícone de ampulheta. Não há botões em outras barras de ferramentas.
 
 O tempo é real, não depende de combate ou do calendário. Temporizadores continuam contando após recarregar a página. Alarmes são disparados durante a sessão conectada; não notificam fora do Foundry. Para evitar sobrescritas simultâneas, recomenda-se um mestre operando os relógios públicos por vez.
 
@@ -34,4 +34,4 @@ MIT — consulte LICENSE.
 
 ## Idioma / Language
 
-Em Configurações do jogo → Configurar módulos, escolha o idioma individual deste módulo: Português (Brasil), English, Español ou Русский. Recarregue o mundo quando solicitado. Nomes e conteúdo criados pelo mestre são preservados.
+Em Configurações do jogo → Configurar módulos, escolha o idioma individual deste módulo: Português (Brasil), English, Español, Русский, Deutsch, Français ou Italiano. Recarregue o mundo quando solicitado. Nomes e conteúdo criados pelo mestre são preservados.
