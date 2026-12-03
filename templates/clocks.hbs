@@ -1,33 +1,33 @@
 <section class="aq-panel">
-  <header class="aq-heading"><div><h2><i class="fa-solid fa-hourglass-half"></i> Relógios da sessão</h2><small>Tempo real · turnos · recursos</small></div><span class="aq-badge">{{clocks.length}} relógios</span><button type="button" data-reset-layout title="Restaurar posições dos relógios na sua tela"><i class="fa-solid fa-arrows-rotate"></i> Posições</button></header>
+  <header class="aq-heading"><div><h2><i class="fa-solid fa-hourglass-half"></i> {{aqT "Relógios da sessão"}}</h2><small>{{aqT "Tempo real · turnos · recursos"}}</small></div><span class="aq-badge">{{clocks.length}} {{aqT "relógios"}}</span><button type="button" data-reset-layout title="{{aqT "Restaurar posições dos relógios na sua tela"}}"><i class="fa-solid fa-arrows-rotate"></i> {{aqT "Posições"}}</button></header>
   {{#if gm}}
   <form data-create class="aq-create">
-    <label>Nome<input name="title" maxlength="100" placeholder="Ex.: Decisão do grupo"></label>
-    <label>Tipo<select name="mode"><option value="countdown">Temporizador / alarme</option><option value="stopwatch">Cronômetro crescente</option><option value="counter">Contador manual</option></select></label>
+    <label>{{aqT "Nome"}}<input name="title" maxlength="100" placeholder="{{aqT "Ex.: Decisão do grupo"}}"></label>
+    <label>{{aqT "Tipo"}}<select name="mode"><option value="countdown">{{aqT "Temporizador / alarme"}}</option><option value="stopwatch">{{aqT "Cronômetro crescente"}}</option><option value="counter">{{aqT "Contador manual"}}</option></select></label>
     <div data-duration>
-      <div class="aq-fields"><label>Minutos<input type="number" name="minutes" min="0" max="1439" value="5"></label><label>Segundos<input type="number" name="seconds" min="0" max="59" value="0"></label></div>
+      <div class="aq-fields"><label>{{aqT "Minutos"}}<input type="number" name="minutes" min="0" max="1439" value="5"></label><label>{{aqT "Segundos"}}<input type="number" name="seconds" min="0" max="59" value="0"></label></div>
       <div class="aq-presets"><button type="button" data-preset="1">1 min</button><button type="button" data-preset="3">3 min</button><button type="button" data-preset="5">5 min</button><button type="button" data-preset="10">10 min</button><button type="button" data-preset="15">15 min</button></div>
     </div>
-    <div data-counter hidden class="aq-fields"><label>Inicial<input type="number" name="initial" min="0" max="999999" value="0"></label><label>Meta (0 = sem meta)<input type="number" name="target" min="0" max="999999" value="6"></label><label>Passo<input type="number" name="step" min="1" max="99999" value="1"></label></div>
-    <div class="aq-options"><label><input type="checkbox" name="shared"> Público</label><label><input type="checkbox" name="alarm" checked> Alarme</label><label data-start><input type="checkbox" name="autoStart" checked> Iniciar agora</label></div>
-    <button type="submit" class="aq-primary"><i class="fa-solid fa-plus"></i> Criar relógio</button>
+    <div data-counter hidden class="aq-fields"><label>{{aqT "Inicial"}}<input type="number" name="initial" min="0" max="999999" value="0"></label><label>{{aqT "Meta (0 = sem meta)"}}<input type="number" name="target" min="0" max="999999" value="6"></label><label>{{aqT "Passo"}}<input type="number" name="step" min="1" max="99999" value="1"></label></div>
+    <div class="aq-options"><label><input type="checkbox" name="shared"> {{aqT "Público"}}</label><label><input type="checkbox" name="alarm" checked> {{aqT "Alarme"}}</label><label data-start><input type="checkbox" name="autoStart" checked> {{aqT "Iniciar agora"}}</label></div>
+    <button type="submit" class="aq-primary"><i class="fa-solid fa-plus"></i> {{aqT "Criar relógio"}}</button>
   </form>
   {{/if}}
   <div class="aq-list">
     {{#each clocks}}
     <article class="aq-clock {{#if done}}is-done{{/if}}" data-clock="{{id}}">
-      <header><div><strong>{{title}}</strong><small>{{modeName}} · {{#if public}}Público{{else}}Privado{{/if}}</small></div>{{#if @root.gm}}<button type="button" data-action="delete" title="Excluir"><i class="fa-solid fa-trash"></i></button>{{/if}}</header>
+      <header><div><strong>{{title}}</strong><small>{{modeName}} · {{#if public}}{{aqT "Público"}}{{else}}{{aqT "Privado"}}{{/if}}</small></div>{{#if @root.gm}}<button type="button" data-action="delete" title="{{aqT "Excluir"}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</header>
       <strong class="aq-value" data-value>{{text}}</strong><span class="aq-status" data-status>{{status}}</span>
       {{#if progressBar}}<div class="aq-progress"><span data-progress style="width:{{progress}}%"></span></div>{{/if}}
       {{#if @root.gm}}
       <div class="aq-actions">
-        {{#if counter}}<button type="button" data-action="minus"><i class="fa-solid fa-minus"></i> {{stepLabel}}</button><button type="button" data-action="plus"><i class="fa-solid fa-plus"></i> {{stepLabel}}</button>{{else}}<button type="button" data-action="toggle"><i class="fa-solid fa-play"></i> Iniciar</button><button type="button" data-action="restart" title="Reiniciar e começar"><i class="fa-solid fa-rotate-right"></i></button>{{/if}}
-        <button type="button" data-action="reset" title="Zerar / restaurar valor inicial"><i class="fa-solid fa-rotate-left"></i></button>
-        <button type="button" data-action="visibility" title="Alternar público/privado"><i class="fa-solid {{#if public}}fa-eye{{else}}fa-eye-slash{{/if}}"></i></button>
-        <button type="button" data-action="alarm" title="Alternar alarme"><i class="fa-solid {{#if alarm}}fa-bell{{else}}fa-bell-slash{{/if}}"></i></button>
+        {{#if counter}}<button type="button" data-action="minus"><i class="fa-solid fa-minus"></i> {{stepLabel}}</button><button type="button" data-action="plus"><i class="fa-solid fa-plus"></i> {{stepLabel}}</button>{{else}}<button type="button" data-action="toggle"><i class="fa-solid fa-play"></i> {{aqT "Iniciar"}}</button><button type="button" data-action="restart" title="{{aqT "Reiniciar e começar"}}"><i class="fa-solid fa-rotate-right"></i></button>{{/if}}
+        <button type="button" data-action="reset" title="{{aqT "Zerar / restaurar valor inicial"}}"><i class="fa-solid fa-rotate-left"></i></button>
+        <button type="button" data-action="visibility" title="{{aqT "Alternar público/privado"}}"><i class="fa-solid {{#if public}}fa-eye{{else}}fa-eye-slash{{/if}}"></i></button>
+        <button type="button" data-action="alarm" title="{{aqT "Alternar alarme"}}"><i class="fa-solid {{#if alarm}}fa-bell{{else}}fa-bell-slash{{/if}}"></i></button>
       </div>
       {{/if}}
     </article>
-    {{else}}<div class="aq-empty"><i class="fa-solid fa-hourglass-start"></i><p>{{#if gm}}Crie um relógio para iniciar a sessão.{{else}}Nenhum relógio compartilhado pelo mestre.{{/if}}</p></div>{{/each}}
+    {{else}}<div class="aq-empty"><i class="fa-solid fa-hourglass-start"></i><p>{{#if gm}}{{aqT "Crie um relógio para iniciar a sessão."}}{{else}}{{aqT "Nenhum relógio compartilhado pelo mestre."}}{{/if}}</p></div>{{/each}}
   </div>
 </section>
