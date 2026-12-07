@@ -1,0 +1,119 @@
+import {STROKE_LIFETIME,PING_LIFETIME,MAX_POINTS,MAX_STROKES,normalizeStroke,handQueue,pingPosition} from "./table-model.mjs";
+const ID="arkhron-qol",CHANNEL="module."+ID;
+let tr,layer,mode=null,stroke=null,oldCursor="",board,handDialog=null;
+const drawings=new Map(),pings=new Map(),recent=new Map();
+const enabled=k=>game.settings.get(ID,k);
+const current=()=>canvas?.ready?canvas.scene?.id:null;
+const authorColor=()=>{const c=game.user.color;const n=typeof c==="number"?c:Number.parseInt(String(c).replace(/^#/,""),16);return Number.isFinite(n)?n&0xffffff:0xe4bc75;};
+const escape=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function canvasBoard(){return canvas?.app?.canvas??canvas?.app?.view??document.querySelector("#board");}
+function point(event){const p=new PIXI.Point();const events=canvas.app.renderer.events;if(events?.mapPositionToPoint){events.mapPositionToPoint(p,event.clientX,event.clientY);return canvas.stage.toLocal(p);}return canvas.canvasCoordinatesFromClient({x:event.clientX,y:event.clientY});}
+function clearGraphic(g){if(g&&!g.destroyed){g.parent?.removeChild(g);g.destroy();}}
+function makeLayer(){if(!current())return;layer=new PIXI.Container();layer.name=ID+"-temporary";layer.eventMode="none";layer.interactiveChildren=false;layer.zIndex=1000001;canvas.stage.addChild(layer);}
+function drawGraphic(g,points,color){if(!g||g.destroyed||!points.length)return;g.clear();const width=4/(Math.abs(canvas.stage.scale.x)||1);g.lineStyle(width+3/(Math.abs(canvas.stage.scale.x)||1),0x0b0e13,.85);g.moveTo(...points[0]);for(const p of points.slice(1))g.lineTo(...p);g.lineStyle(width,color,1);g.moveTo(...points[0]);for(const p of points.slice(1))g.lineTo(...p);}
+function removeStroke(id){const entry=drawings.get(id);if(!entry)return;clearTimeout(entry.timer);clearGraphic(entry.graphics);drawings.delete(id);}
+function showStroke(raw){
+ if(!enabled("temporaryDrawing")||!layer||layer.destroyed)return;
+ const data=normalizeStroke(raw,current());if(!data||drawings.has(data.id))return;
+ while(drawings.size>=MAX_STROKES)removeStroke(drawings.keys().next().value);
+ const g=new PIXI.Graphics();g.eventMode="none";layer.addChild(g);drawGraphic(g,data.points,data.color);
+ drawings.set(data.id,{graphics:g,timer:setTimeout(()=>removeStroke(data.id),STROKE_LIFETIME)});
+}
+function endMode(){if(stroke){clearGraphic(stroke.graphics);stroke=null;}if(board)board.style.cursor=oldCursor;board=null;mode=null;}
+function startMode(next){
+ if(mode===next){endMode();return;}
+ endMode();if(!current())return ui.notifications.warn(tr("Abra uma cena primeiro."));
+ board=canvasBoard();if(!board)return;
+ oldCursor=board.style.cursor;board.style.cursor="crosshair";mode=next;
+ ui.notifications.info(tr(next==="draw"?"Lápis ativo: arraste no mapa; Esc para sair.":"Ping do mestre: clique no mapa; Esc para cancelar."));
+}
+function onDown(e){
+ if(!mode||!current()||e.button!==0||e.target!==board)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const p=point(e);
+ if(mode==="ping"){endMode();if(game.user.isGM&&enabled("enhancedPing"))void canvas.ping({x:p.x,y:p.y});return;}
+ if(stroke||!enabled("temporaryDrawing")||!layer)return;
+ const g=new PIXI.Graphics();g.eventMode="none";layer.addChild(g);
+ stroke={graphics:g,points:[[p.x,p.y]],color:authorColor(),pointer:e.pointerId,sceneId:current()};
+}
+function onMove(e){
+ if(!stroke||stroke.pointer!==e.pointerId)return;
+ e.preventDefault();e.stopImmediatePropagation();const p=point(e),last=stroke.points.at(-1);
+ if(Math.hypot(p.x-last[0],p.y-last[1])<2||stroke.points.length>=MAX_POINTS)return;
+ stroke.points.push([p.x,p.y]);drawGraphic(stroke.graphics,stroke.points,stroke.color);
+}
+function onUp(e){
+ if(!stroke||stroke.pointer!==e.pointerId)return;
+ e.preventDefault();e.stopImmediatePropagation();const s=stroke;stroke=null;clearGraphic(s.graphics);
+ if(e.type==="pointercancel"||s.points.length<2||s.sceneId!==current())return;
+ const data={kind:"stroke",sceneId:s.sceneId,id:foundry.utils.randomID(),points:s.points,color:s.color};
+ showStroke(data);game.socket.emit(CHANNEL,data);
+}
+function updatePings(){
+ const view=canvasBoard(),rect=view?.getBoundingClientRect();if(!rect||!canvas.stage)return;
+ const screen=canvas.app.renderer.screen??canvas.app.screen;
+ const sidebar=document.querySelector("#sidebar")?.getBoundingClientRect();
+ const usableWidth=sidebar&&sidebar.width>0&&sidebar.left>rect.left?Math.min(rect.width,sidebar.left-rect.left):rect.width;
+ for(const p of pings.values()){
+   const global=canvas.stage.toGlobal(new PIXI.Point(p.x,p.y)),x=global.x*rect.width/(screen?.width||rect.width),y=global.y*rect.height/(screen?.height||rect.height);
+   const location=pingPosition(x,y,usableWidth,rect.height);if(!location)continue;
+   p.node.style.left=rect.left+location.x+"px";p.node.style.top=rect.top+location.y+"px";p.node.classList.toggle("aq-ping-offscreen",location.offscreen);p.node.style.setProperty("--angle",location.angle+"deg");
+ }
+}
+function removePing(id){const p=pings.get(id);if(p){clearTimeout(p.timer);p.node.remove();pings.delete(id);}}
+function highlightPing(user,position){
+ if(!enabled("enhancedPing")||!user?.isGM||!current()||!Number.isFinite(position?.x)||!Number.isFinite(position?.y))return;
+ const key=user.id+":"+Math.round(position.x)+":"+Math.round(position.y),now=Date.now();
+ if(now-(recent.get(key)??0)<300)return;recent.set(key,now);
+ for(const [k,t] of recent)if(now-t>PING_LIFETIME)recent.delete(k);
+ while(pings.size>=8)removePing(pings.keys().next().value);
+ const id=foundry.utils.randomID(),node=document.createElement("div");node.className="aq-gm-ping";node.setAttribute("role","status");
+ const ring=document.createElement("div");ring.className="aq-ping-ring";const arrow=document.createElement("div");arrow.className="aq-ping-arrow";arrow.textContent="➤";const label=document.createElement("strong");label.textContent=tr("Ping do mestre");node.append(ring,arrow,label);document.body.append(node);
+ pings.set(id,{x:position.x,y:position.y,node,timer:setTimeout(()=>removePing(id),PING_LIFETIME)});updatePings();
+}
+function wrapPings(){
+ const CanvasClass=foundry.canvas.Canvas,Controls=foundry.canvas.layers.ControlsLayer;
+ const wrap=(proto,method,path,sideEffect)=>{
+   if(typeof proto?.[method]!=="function")return;
+   const effect=args=>{try{sideEffect(...args);}catch(err){console.warn(ID,err);}};
+   if(game.modules.get("lib-wrapper")?.active&&globalThis.libWrapper?.register){try{globalThis.libWrapper.register(ID,path,function(wrapped,...args){effect(args);return wrapped(...args);},"WRAPPER");return;}catch(err){console.warn(ID,err);}}
+   try{const prev=proto[method];proto[method]=function(...args){effect(args);return prev.apply(this,args);};}catch(err){console.warn(ID,err);}
+ };
+ wrap(CanvasClass?.prototype,"ping","foundry.canvas.Canvas.prototype.ping",position=>highlightPing(game.user,position));
+ wrap(Controls?.prototype,"handlePing","foundry.canvas.layers.ControlsLayer.prototype.handlePing",(user,position)=>highlightPing(user,position));
+}
+function clearScene(){endMode();for(const id of [...drawings.keys()])removeStroke(id);for(const id of [...pings.keys()])removePing(id);recent.clear();clearGraphic(layer);layer=null;}
+async function sendNotice(kind){
+ const flag=kind==="pause"?"safetyPause":"raisedHand";
+ if(!enabled(kind==="pause"?"safetyTools":"handTools"))return;
+ const title=tr(kind==="pause"?"Pausa de segurança":"Mão levantada"),body=tr(kind==="pause"?"Vamos pausar a mesa. Não é necessário explicar o motivo.":"Gostaria de falar quando houver uma oportunidade.");
+ await ChatMessage.create({speaker:ChatMessage.getSpeaker({alias:game.user.name}),content:'<div class="aq-table-notice '+(kind==="pause"?"aq-safety":"aq-hand")+'"><strong><i class="fa-solid '+(kind==="pause"?"fa-hand":"fa-hand-paper")+'"></i> '+escape(title)+'</strong><p>'+escape(body)+'</p></div>',flags:{[ID]:{[flag]:true}}});
+}
+const raised=()=>handQueue(game.users.map(u=>({id:u.id,name:u.name,isGM:u.isGM,active:u.active,hand:u.getFlag(ID,"raisedHand")})),game.world.id);
+async function openHands(){
+ if(!game.user.isGM||!enabled("handTools"))return;
+ const queue=raised(),Dialog=foundry.applications.api.DialogV2;
+ const buttons=queue.map(u=>({action:u.id,label:u.name,icon:"fa-solid fa-check",callback:()=>u.id}));
+ const choice=await Dialog.wait({window:{title:tr("Fila de fala")},content:queue.length?"<p>"+escape(tr("Selecione quem recebeu a palavra para baixar sua mão."))+"</p><ol>"+queue.map(u=>"<li>"+escape(u.name)+"</li>").join("")+"</ol>":"<p>"+escape(tr("Nenhuma mão levantada."))+"</p>",buttons:[...buttons,{action:"close",label:tr("Fechar"),callback:()=>null}],rejectClose:false});
+ if(choice&&game.user.isGM){const user=game.users.get(choice);if(user)await user.unsetFlag(ID,"raisedHand");}
+}
+async function toggleHand(){
+ if(!enabled("handTools"))return;
+ if(game.user.isGM)return openHands();
+ const previous=game.user.getFlag(ID,"raisedHand");
+ if(previous?.worldId===game.world.id){await game.user.unsetFlag(ID,"raisedHand");ui.notifications.info(tr("Mão abaixada."));}
+ else{await game.user.setFlag(ID,"raisedHand",{worldId:game.world.id,at:game.time.serverTime??Date.now()});await sendNotice("hand");ui.notifications.info(tr("Mão levantada"));}
+}
+export function registerTableSettings(translate){
+ tr=translate;
+ for(const [key,label,hint] of [["temporaryDrawing","Lápis temporário","Permite desenhos compartilhados por cinco segundos."],["enhancedPing","Ping destacado do mestre","Realça pings do mestre por oito segundos, inclusive fora da tela."],["safetyTools","Pausa de segurança","Permite solicitar uma pausa no chat."],["handTools","Levantar a mão","Permite entrar na fila de fala."]])game.settings.register(ID,key,{name:tr(label),hint:tr(hint),scope:"world",config:true,type:Boolean,default:true,requiresReload:true});
+}
+export function initTableTools(){
+ game.socket.on(CHANNEL,data=>{if(data?.kind==="stroke")showStroke(data);});
+ document.addEventListener("pointerdown",onDown,true);document.addEventListener("pointermove",onMove,true);document.addEventListener("pointerup",onUp,true);document.addEventListener("pointercancel",onUp,true);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mode){endMode();e.preventDefault();e.stopPropagation();}},true);
+ Hooks.on("canvasReady",()=>{clearScene();makeLayer();});Hooks.on("canvasTearDown",clearScene);Hooks.on("canvasPan",updatePings);window.addEventListener("resize",updatePings);
+ Hooks.on("createChatMessage",message=>{if(message.getFlag(ID,"safetyPause")&&enabled("safetyTools"))ui.notifications.warn(tr("Pausa de segurança")+" — "+tr("Vamos pausar a mesa. Não é necessário explicar o motivo."),{permanent:false});else if(message.getFlag(ID,"raisedHand")&&enabled("handTools"))ui.notifications.info((message.author?.name??message.speaker?.alias??"")+" — "+tr("Mão levantada"));});
+ wrapPings();if(current())makeLayer();
+}
+export const tableAPI={togglePencil:()=>{if(enabled("temporaryDrawing"))startMode("draw");},masterPing:()=>{if(game.user.isGM&&enabled("enhancedPing"))startMode("ping");},requestPause:()=>sendNotice("pause"),toggleHand,isToolEnabled:method=>{const key={togglePencil:"temporaryDrawing",masterPing:"enhancedPing",requestPause:"safetyTools",toggleHand:"handTools"}[method];return !key||enabled(key);}};

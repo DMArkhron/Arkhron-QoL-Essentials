@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+- Temporary map drawings, enhanced GM pings, safety pause and speaking queue.
+- Independent world settings and seven languages; requires Hub 0.8.0.
+
 ## 0.2.2
 - English is the default language for new users; existing preferences remain unchanged.
 
