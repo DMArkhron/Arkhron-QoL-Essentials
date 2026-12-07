@@ -1,5 +1,5 @@
 export const LANGUAGES=Object.freeze({"pt-BR":"Português (Brasil)",en:"English",es:"Español",ru:"Русский",de:"Deutsch",fr:"Français",it:"Italiano"});
-const languageIndex=language=>Math.max(0,Object.keys(LANGUAGES).indexOf(language));
+const languageIndex=language=>(Object.hasOwn(LANGUAGES,language)?Object.keys(LANGUAGES).indexOf(language):Object.keys(LANGUAGES).indexOf("en"));
 const rows=[
 ["Relógios da sessão","Session clocks","Relojes de sesión","Часы сессии","Zeitmesser der Sitzung","Chronos de la séance","Orologi della sessione"],
 ["Tempo real · turnos · recursos","Real time · turns · resources","Tiempo real · turnos · recursos","Реальное время · ходы · ресурсы","Echtzeit · Züge · Ressourcen","Temps réel · tours · ressources","Tempo reale · turni · risorse"],
@@ -55,5 +55,5 @@ const rows=[
 ];
 const dictionary=new Map(rows.map(r=>[r[0],r]));
 export const translationKeys=Object.freeze([...dictionary.keys()]);
-export function translate(key,language="pt-BR"){return dictionary.get(key)?.[languageIndex(language)]??key;}
+export function translate(key,language="en"){return dictionary.get(key)?.[languageIndex(language)]??key;}
 export function hasTranslation(key,language){return Object.hasOwn(LANGUAGES,language)&&typeof dictionary.get(key)?.[languageIndex(language)]==="string"&&!!dictionary.get(key)[languageIndex(language)].trim();}

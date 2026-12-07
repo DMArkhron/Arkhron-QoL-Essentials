@@ -132,7 +132,7 @@ class ClockPanel extends Base{
 }
 function openClocks(){unlockAudio();panel??=new ClockPanel();panel.render({force:true});}
 Hooks.once("init",()=>{
-  game.settings.register(ID,"language",{name:"QoL Essentials — Language / Idioma / Язык",hint:"Português (Brasil) • English • Español • Русский • Deutsch • Français • Italiano",scope:"client",config:true,type:String,choices:LANGUAGES,default:"pt-BR",requiresReload:true});
+  game.settings.register(ID,"language",{name:"QoL Essentials — Language / Idioma / Язык",hint:"Português (Brasil) • English • Español • Русский • Deutsch • Français • Italiano",scope:"client",config:true,type:String,choices:LANGUAGES,default:"en",requiresReload:true});
   Handlebars.registerHelper("aqT",tr);
   game.settings.register(ID,"publicClocks",{scope:"world",config:false,type:Array,default:[],onChange:refresh});
   game.settings.register(ID,"privateClocks",{scope:"client",config:false,type:Object,default:{},onChange:refresh});

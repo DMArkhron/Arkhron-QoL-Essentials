@@ -1,8 +1,8 @@
 {
   "id": "arkhron-qol",
   "title": "Arkhron — QoL Essentials",
-  "description": "Ferramentas universais de qualidade de vida: temporizadores, cronômetros e contadores.",
-  "version": "0.2.1",
+  "description": "Universal quality-of-life tools: timers, stopwatches and counters.",
+  "version": "0.2.2",
   "authors": [
     {
       "name": "DM Arkhron"
@@ -33,7 +33,7 @@
   ],
   "url": "https://github.com/DMArkhron/Arkhron-QoL-Essentials",
   "manifest": "https://raw.githubusercontent.com/DMArkhron/Arkhron-QoL-Essentials/main/module.json",
-  "download": "https://raw.githubusercontent.com/DMArkhron/Arkhron-QoL-Essentials/main/dist/arkhron-qol-v0.2.1.zip",
+  "download": "https://raw.githubusercontent.com/DMArkhron/Arkhron-QoL-Essentials/main/dist/arkhron-qol-v0.2.2.zip",
   "readme": "https://github.com/DMArkhron/Arkhron-QoL-Essentials#readme",
   "bugs": "https://github.com/DMArkhron/Arkhron-QoL-Essentials/issues",
   "license": "LICENSE"
