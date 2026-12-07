@@ -31,7 +31,7 @@ function onDown(e){
  if(!mode||!current()||e.button!==0||e.target!==board)return;
  e.preventDefault();e.stopImmediatePropagation();
  const p=point(e);
- if(mode==="ping"){endMode();if(game.user.isGM&&enabled("enhancedPing"))void canvas.ping({x:p.x,y:p.y});return;}
+ if(mode==="ping"){endMode();if(game.user.isGM&&enabled("enhancedPing"))void canvas.ping({x:p.x,y:p.y},{duration:PING_LIFETIME});return;}
  if(stroke||!enabled("temporaryDrawing")||!layer)return;
  const g=new PIXI.Graphics();g.eventMode="none";layer.addChild(g);
  stroke={graphics:g,points:[[p.x,p.y]],color:authorColor(),pointer:e.pointerId,sceneId:current()};
@@ -73,14 +73,14 @@ function highlightPing(user,position){
 }
 function wrapPings(){
  const CanvasClass=foundry.canvas.Canvas,Controls=foundry.canvas.layers.ControlsLayer;
- const wrap=(proto,method,path,sideEffect)=>{
+ const wrap=(proto,method,path,sideEffect,prepare=args=>args)=>{
    if(typeof proto?.[method]!=="function")return;
    const effect=args=>{try{sideEffect(...args);}catch(err){console.warn(ID,err);}};
-   if(game.modules.get("lib-wrapper")?.active&&globalThis.libWrapper?.register){try{globalThis.libWrapper.register(ID,path,function(wrapped,...args){effect(args);return wrapped(...args);},"WRAPPER");return;}catch(err){console.warn(ID,err);}}
-   try{const prev=proto[method];proto[method]=function(...args){effect(args);return prev.apply(this,args);};}catch(err){console.warn(ID,err);}
+   if(game.modules.get("lib-wrapper")?.active&&globalThis.libWrapper?.register){try{globalThis.libWrapper.register(ID,path,function(wrapped,...args){effect(args);return wrapped(...prepare(args));},"WRAPPER");return;}catch(err){console.warn(ID,err);}}
+   try{const prev=proto[method];proto[method]=function(...args){effect(args);return prev.apply(this,prepare(args));};}catch(err){console.warn(ID,err);}
  };
- wrap(CanvasClass?.prototype,"ping","foundry.canvas.Canvas.prototype.ping",position=>highlightPing(game.user,position));
- wrap(Controls?.prototype,"handlePing","foundry.canvas.layers.ControlsLayer.prototype.handlePing",(user,position)=>highlightPing(user,position));
+ wrap(CanvasClass?.prototype,"ping","foundry.canvas.Canvas.prototype.ping",position=>highlightPing(game.user,position),args=>game.user.isGM&&enabled("enhancedPing")?[args[0],{...args[1],duration:PING_LIFETIME},...args.slice(2)]:args);
+ wrap(Controls?.prototype,"handlePing","foundry.canvas.layers.ControlsLayer.prototype.handlePing",(user,position,data)=>{if(!data?.scene||data.scene===current())highlightPing(user,position);},args=>args[0]?.isGM&&enabled("enhancedPing")&&(!args[2]?.scene||args[2].scene===current())?[args[0],args[1],{...args[2],pull:true},...args.slice(3)]:args);
 }
 function clearScene(){endMode();for(const id of [...drawings.keys()])removeStroke(id);for(const id of [...pings.keys()])removePing(id);recent.clear();clearGraphic(layer);layer=null;}
 async function sendNotice(kind){
@@ -90,6 +90,15 @@ async function sendNotice(kind){
  await ChatMessage.create({speaker:ChatMessage.getSpeaker({alias:game.user.name}),content:'<div class="aq-table-notice '+(kind==="pause"?"aq-safety":"aq-hand")+'"><strong><i class="fa-solid '+(kind==="pause"?"fa-hand":"fa-hand-paper")+'"></i> '+escape(title)+'</strong><p>'+escape(body)+'</p></div>',flags:{[ID]:{[flag]:true}}});
 }
 const raised=()=>handQueue(game.users.map(u=>({id:u.id,name:u.name,isGM:u.isGM,active:u.active,hand:u.getFlag(ID,"raisedHand")})),game.world.id);
+function renderRaisedHands(){
+ document.querySelector(".aq-raised-hands")?.remove();
+ if(!enabled("handTools"))return;
+ const queue=raised();if(!queue.length)return;
+ const node=document.createElement("div");node.className="aq-raised-hands";node.setAttribute("role","status");
+ const heading=document.createElement("strong");heading.textContent=tr("Mão levantada");node.append(heading);
+ for(const user of queue){const row=document.createElement("div"),icon=document.createElement("i");icon.className="fa-solid fa-hand";icon.setAttribute("aria-hidden","true");row.append(icon,document.createTextNode(" "+user.name));node.append(row);}
+ const players=document.querySelector("#players");if(players)players.append(node);else{node.classList.add("aq-raised-fallback");document.body.append(node);}
+}
 async function openHands(){
  if(!game.user.isGM||!enabled("handTools"))return;
  const queue=raised(),Dialog=foundry.applications.api.DialogV2;
@@ -99,14 +108,14 @@ async function openHands(){
 }
 async function toggleHand(){
  if(!enabled("handTools"))return;
- if(game.user.isGM)return openHands();
  const previous=game.user.getFlag(ID,"raisedHand");
  if(previous?.worldId===game.world.id){await game.user.unsetFlag(ID,"raisedHand");ui.notifications.info(tr("Mão abaixada."));}
  else{await game.user.setFlag(ID,"raisedHand",{worldId:game.world.id,at:game.time.serverTime??Date.now()});await sendNotice("hand");ui.notifications.info(tr("Mão levantada"));}
+ renderRaisedHands();
 }
 export function registerTableSettings(translate){
  tr=translate;
- for(const [key,label,hint] of [["temporaryDrawing","Lápis temporário","Permite desenhos compartilhados por cinco segundos."],["enhancedPing","Ping destacado do mestre","Realça pings do mestre por oito segundos, inclusive fora da tela."],["safetyTools","Pausa de segurança","Permite solicitar uma pausa no chat."],["handTools","Levantar a mão","Permite entrar na fila de fala."]])game.settings.register(ID,key,{name:tr(label),hint:tr(hint),scope:"world",config:true,type:Boolean,default:true,requiresReload:true});
+ for(const [key,label,hint] of [["temporaryDrawing","Lápis temporário","Permite desenhos compartilhados por cinco segundos."],["enhancedPing","Ping destacado do mestre","Realça pings do mestre por quatro segundos e centraliza a câmera."],["safetyTools","Pausa de segurança","Permite solicitar uma pausa no chat."],["handTools","Levantar a mão","Permite entrar na fila de fala."]])game.settings.register(ID,key,{name:tr(label),hint:tr(hint),scope:"world",config:true,type:Boolean,default:true,requiresReload:true});
 }
 export function initTableTools(){
  game.socket.on(CHANNEL,data=>{if(data?.kind==="stroke")showStroke(data);});
@@ -114,6 +123,7 @@ export function initTableTools(){
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mode){endMode();e.preventDefault();e.stopPropagation();}},true);
  Hooks.on("canvasReady",()=>{clearScene();makeLayer();});Hooks.on("canvasTearDown",clearScene);Hooks.on("canvasPan",updatePings);window.addEventListener("resize",updatePings);
  Hooks.on("createChatMessage",message=>{if(message.getFlag(ID,"safetyPause")&&enabled("safetyTools"))ui.notifications.warn(tr("Pausa de segurança")+" — "+tr("Vamos pausar a mesa. Não é necessário explicar o motivo."),{permanent:false});else if(message.getFlag(ID,"raisedHand")&&enabled("handTools"))ui.notifications.info((message.author?.name??message.speaker?.alias??"")+" — "+tr("Mão levantada"));});
- wrapPings();if(current())makeLayer();
+ Hooks.on("renderPlayers",renderRaisedHands);Hooks.on("updateUser",renderRaisedHands);Hooks.on("userConnected",renderRaisedHands);
+ wrapPings();if(current())makeLayer();renderRaisedHands();
 }
-export const tableAPI={togglePencil:()=>{if(enabled("temporaryDrawing"))startMode("draw");},masterPing:()=>{if(game.user.isGM&&enabled("enhancedPing"))startMode("ping");},requestPause:()=>sendNotice("pause"),toggleHand,isToolEnabled:method=>{const key={togglePencil:"temporaryDrawing",masterPing:"enhancedPing",requestPause:"safetyTools",toggleHand:"handTools"}[method];return !key||enabled(key);}};
+export const tableAPI={togglePencil:()=>{if(enabled("temporaryDrawing"))startMode("draw");},masterPing:()=>{if(game.user.isGM&&enabled("enhancedPing"))startMode("ping");},requestPause:()=>sendNotice("pause"),toggleHand,openHands,isToolEnabled:method=>{const key={togglePencil:"temporaryDrawing",masterPing:"enhancedPing",requestPause:"safetyTools",toggleHand:"handTools",openHands:"handTools"}[method];return !key||enabled(key);}};

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+- GM ping lasts four seconds and pulls the same-scene cameras.
+- Separate raise/lower hand and GM speaking queue actions; visible raised-hand indicator.
+- Single QoL Hub menu (Hub 0.8.1).
+
 ## 0.3.0
 - Temporary map drawings, enhanced GM pings, safety pause and speaking queue.
 - Independent world settings and seven languages; requires Hub 0.8.0.

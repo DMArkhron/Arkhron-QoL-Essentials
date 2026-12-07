@@ -1,5 +1,5 @@
 export const STROKE_LIFETIME=5000;
-export const PING_LIFETIME=8000;
+export const PING_LIFETIME=4000;
 export const MAX_POINTS=256;
 export const MAX_STROKES=24;
 export function normalizeStroke(data,sceneId){
@@ -9,7 +9,7 @@ export function normalizeStroke(data,sceneId){
  return {id:data.id,sceneId,points:data.points,color};
 }
 export function handQueue(users,worldId){
- return users.filter(u=>u.active&&!u.isGM&&u.hand?.worldId===worldId&&Number.isFinite(u.hand.at))
+ return users.filter(u=>u.active&&u.hand?.worldId===worldId&&Number.isFinite(u.hand.at))
   .sort((a,b)=>a.hand.at-b.hand.at||a.id.localeCompare(b.id));
 }
 export function pingPosition(x,y,width,height,margin=45){
