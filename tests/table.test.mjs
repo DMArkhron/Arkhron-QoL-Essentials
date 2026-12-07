@@ -1,6 +1,11 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {normalizeStroke,MAX_POINTS,STROKE_LIFETIME,PING_LIFETIME,handQueue,pingPosition} from "../scripts/table-model.mjs";
+import {normalizeStroke,MAX_POINTS,STROKE_LIFETIME,STROKE_FADE_START,strokeOpacity,PING_LIFETIME,handQueue,pingPosition} from "../scripts/table-model.mjs";
+test("temporary pencil is opaque for three seconds then fades over two",()=>{
+ assert.equal(STROKE_FADE_START,3000);
+ assert.equal(strokeOpacity(0),1);assert.equal(strokeOpacity(3000),1);
+ assert.equal(strokeOpacity(4000),.5);assert.equal(strokeOpacity(5000),0);assert.equal(strokeOpacity(6000),0);
+});
 test("temporary strokes accept only bounded, same-scene geometry",()=>{
  const stroke={kind:"stroke",sceneId:"a",id:"test",points:[[0,1],[3,4]],color:0xff0000};
  assert.equal(STROKE_LIFETIME,5000);assert.deepEqual(normalizeStroke(stroke,"a").points,stroke.points);

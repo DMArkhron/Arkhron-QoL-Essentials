@@ -1,6 +1,7 @@
 export const LANGUAGES=Object.freeze({"pt-BR":"Português (Brasil)",en:"English",es:"Español",ru:"Русский",de:"Deutsch",fr:"Français",it:"Italiano"});
 const languageIndex=language=>(Object.hasOwn(LANGUAGES,language)?Object.keys(LANGUAGES).indexOf(language):Object.keys(LANGUAGES).indexOf("en"));
 const rows=[
+["Baixar mão","Lower hand","Bajar mano","Опустить руку","Hand senken","Baisser la main","Abbassa mano"],
 ["Lápis temporário","Temporary pencil","Lápiz temporal","Временный карандаш","Temporärer Stift","Crayon temporaire","Matita temporanea"],
 ["Permite desenhos compartilhados por cinco segundos.","Allows shared drawings for five seconds.","Permite dibujos compartidos durante cinco segundos.","Общие рисунки на пять секунд.","Geteilte Zeichnungen für fünf Sekunden.","Dessins partagés pendant cinq secondes.","Disegni condivisi per cinque secondi."],
 ["Ping destacado do mestre","Enhanced GM ping","Ping destacado del DJ","Выделенный сигнал ведущего","Hervorgehobener SL-Ping","Ping du MJ amélioré","Ping GM evidenziato"],

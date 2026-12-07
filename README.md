@@ -1,14 +1,14 @@
-# Arkhron — QoL Essentials v0.3.1
+# Arkhron — QoL Essentials v0.3.2
 
 English is the default interface language for new users. Existing language preferences are preserved.
 
 ## Table tools
 
-- **Temporary pencil:** activate the pencil in Arkhron Hub, drag with the left mouse button on the canvas, and release to share the drawing with users on the same scene for five seconds. Escape or clicking the pencil again exits drawing mode. Strokes are not stored as scene documents.
+- **Temporary pencil:** activate the pencil in Arkhron Hub, drag with the left mouse button on the canvas, and release to share the drawing with users on the same scene for five seconds. The line remains opaque for three seconds, then fades smoothly over two seconds. Escape or clicking the pencil again exits drawing mode. Strokes are not stored as scene documents.
 - **GM ping:** existing GM pings receive a four-second high-contrast highlight and pull the cameras of connected users viewing the same scene. A GM-only action in the QoL menu also places a ping with a single click on the map.
 - **Safety pause:** sends a public chat request to pause the table, without asking for a reason. The GM retains control of Foundry's actual pause state.
 - **Raise hand:** all users toggle their hand and a visible hand indicator appears near the user list. The GM has a separate speaking queue action to acknowledge users.
-- All four tools can be enabled independently in world settings. They are available through one QoL button in Arkhron Hub 0.8.1 or later.
+- All four tools can be enabled independently in world settings. They are available through the third toolbar column in Arkhron Hub 0.8.3 or later.
 
 Foundry VTT V14. Universal, incluindo OSE, DCC, Old Dragon, D&D e Fabula Ultima. Requer Arkhron Hub 0.6.0 ou superior.
 
@@ -30,7 +30,7 @@ Instale pelo manifest:
 https://raw.githubusercontent.com/DMArkhron/Arkhron-QoL-Essentials/main/module.json
 ```
 
-Ou baixe o [ZIP v0.3.1](dist/arkhron-qol-v0.3.1.zip) e extraia `arkhron-qol` em `Data/modules`. Atualize e habilite Arkhron Hub, depois habilite QoL Essentials. Clique no dragão do Hub e no ícone da caixa de ferramentas para abrir o menu. Não há botões em outras barras de ferramentas.
+Ou baixe o [ZIP v0.3.2](dist/arkhron-qol-v0.3.2.zip) e extraia `arkhron-qol` em `Data/modules`. Atualize e habilite Arkhron Hub, depois habilite QoL Essentials. Clique no dragão do Hub e no ícone da caixa de ferramentas para abrir a terceira coluna. Não há botões em outras barras de ferramentas.
 
 O tempo é real, não depende de combate ou do calendário. Temporizadores continuam contando após recarregar a página. Alarmes são disparados durante a sessão conectada; não notificam fora do Foundry. Para evitar sobrescritas simultâneas, recomenda-se um mestre operando os relógios públicos por vez.
 

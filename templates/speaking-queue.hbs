@@ -1,0 +1,7 @@
+<div class="aq-queue-panel">
+  <header class="aq-heading"><div><h2><i class="fa-solid fa-list-ol"></i> {{title}}</h2><small>{{hint}}</small></div></header>
+  <div class="aq-queue-list">
+    {{#each users}}<article class="aq-clock aq-queue-row"><span class="aq-queue-number">{{number}}</span><strong>{{name}}</strong><button type="button" data-ack="{{id}}" aria-label="{{../ack}}" title="{{../ack}}"><i class="fa-solid fa-check"></i></button></article>
+    {{else}}<div class="aq-queue-empty"><i class="fa-solid fa-hand"></i><p>{{empty}}</p></div>{{/each}}
+  </div>
+</div>

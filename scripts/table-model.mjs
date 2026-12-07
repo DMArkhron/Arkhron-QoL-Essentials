@@ -1,4 +1,6 @@
 export const STROKE_LIFETIME=5000;
+export const STROKE_FADE_START=3000;
+export function strokeOpacity(elapsed){return Math.max(0,Math.min(1,(STROKE_LIFETIME-elapsed)/(STROKE_LIFETIME-STROKE_FADE_START)));}
 export const PING_LIFETIME=4000;
 export const MAX_POINTS=256;
 export const MAX_STROKES=24;

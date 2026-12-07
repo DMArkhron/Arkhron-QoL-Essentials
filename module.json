@@ -2,7 +2,7 @@
   "id": "arkhron-qol",
   "title": "Arkhron — QoL Essentials",
   "description": "Universal quality-of-life tools: clocks, temporary drawing, enhanced GM pings and table communication.",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "socket": true,
   "authors": [
     {
@@ -21,7 +21,7 @@
         "type": "module",
         "manifest": "https://raw.githubusercontent.com/DMArkhron/Arkhron-Hub/main/module.json",
         "compatibility": {
-          "minimum": "0.8.1"
+          "minimum": "0.8.3"
         }
       }
     ]
@@ -34,7 +34,7 @@
   ],
   "url": "https://github.com/DMArkhron/Arkhron-QoL-Essentials",
   "manifest": "https://raw.githubusercontent.com/DMArkhron/Arkhron-QoL-Essentials/main/module.json",
-  "download": "https://raw.githubusercontent.com/DMArkhron/Arkhron-QoL-Essentials/main/dist/arkhron-qol-v0.3.1.zip",
+  "download": "https://raw.githubusercontent.com/DMArkhron/Arkhron-QoL-Essentials/main/dist/arkhron-qol-v0.3.2.zip",
   "readme": "https://github.com/DMArkhron/Arkhron-QoL-Essentials#readme",
   "bugs": "https://github.com/DMArkhron/Arkhron-QoL-Essentials/issues",
   "license": "LICENSE"
