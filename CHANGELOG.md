@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.3
+- Temporary pencil and manual GM ping release the canvas when another scene or Hub tool is selected.
+
 ## 0.3.2
 - Pencil fades from second three to second five; responsive speaking queue window. Requires Hub 0.8.3.
 

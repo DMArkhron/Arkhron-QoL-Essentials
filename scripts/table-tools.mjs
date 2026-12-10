@@ -2,7 +2,9 @@ import {STROKE_LIFETIME,PING_LIFETIME,MAX_POINTS,MAX_STROKES,normalizeStroke,han
 const ID="arkhron-qol",CHANNEL="module."+ID;
 let tr,layer,mode=null,stroke=null,oldCursor="",board,handDialog=null;
 const drawings=new Map(),pings=new Map(),recent=new Map();
-let fadeFrame=null;
+let fadeFrame=null, selectedControl=null;
+const controlSelection=()=>[ui.controls?.control?.name??ui.controls?.activeControl,
+ ui.controls?.tool?.name??ui.controls?.activeTool];
 const enabled=k=>game.settings.get(ID,k);
 const current=()=>canvas?.ready?canvas.scene?.id:null;
 const authorColor=()=>{const c=game.user.color;const n=typeof c==="number"?c:Number.parseInt(String(c).replace(/^#/,""),16);return Number.isFinite(n)?n&0xffffff:0xe4bc75;};
@@ -26,15 +28,21 @@ function showStroke(raw){
  drawings.set(data.id,{graphics:g,started:performance.now(),timer:setTimeout(()=>removeStroke(data.id),STROKE_LIFETIME)});
  if(fadeFrame===null)fadeFrame=requestAnimationFrame(updateFade);
 }
-function endMode(){if(stroke){clearGraphic(stroke.graphics);stroke=null;}if(board)board.style.cursor=oldCursor;board=null;mode=null;}
+function endMode(){if(stroke){clearGraphic(stroke.graphics);stroke=null;}if(board)board.style.cursor=oldCursor;board=null;mode=null;selectedControl=null;}
 function startMode(next){
  if(mode===next){endMode();return;}
  endMode();if(!current())return ui.notifications.warn(tr("Abra uma cena primeiro."));
  board=canvasBoard();if(!board)return;
- oldCursor=board.style.cursor;board.style.cursor="crosshair";mode=next;
+ oldCursor=board.style.cursor;board.style.cursor="crosshair";mode=next;selectedControl=controlSelection();
  ui.notifications.info(tr(next==="draw"?"Lápis ativo: arraste no mapa; Esc para sair.":"Ping do mestre: clique no mapa; Esc para cancelar."));
 }
+function releaseAfterSelection(){
+ if(!selectedControl)return;
+ const selection=controlSelection();
+ if(selection.some((value,index)=>value!==selectedControl[index]))endMode();
+}
 function onDown(e){
+ releaseAfterSelection();
  if(!mode||!current()||e.button!==0||e.target!==board)return;
  e.preventDefault();e.stopImmediatePropagation();
  const p=point(e);
@@ -129,6 +137,10 @@ export function registerTableSettings(translate){
 export function initTableTools(){
  game.socket.on(CHANNEL,data=>{if(data?.kind==="stroke")showStroke(data);});
  document.addEventListener("pointerdown",onDown,true);document.addEventListener("pointermove",onMove,true);document.addEventListener("pointerup",onUp,true);document.addEventListener("pointercancel",onUp,true);
+ document.addEventListener("click",e=>{
+  if(mode&&e.target?.closest?.("#scene-controls button, #scene-controls [data-tool], #scene-controls [data-control], .ah-tool-flyout button"))endMode();
+ },true);
+ Hooks.on("renderSceneControls",releaseAfterSelection);
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mode){endMode();e.preventDefault();e.stopPropagation();}},true);
  Hooks.on("canvasReady",()=>{clearScene();makeLayer();});Hooks.on("canvasTearDown",clearScene);Hooks.on("canvasPan",updatePings);window.addEventListener("resize",updatePings);
  Hooks.on("createChatMessage",message=>{if(message.getFlag(ID,"safetyPause")&&enabled("safetyTools"))ui.notifications.warn(tr("Pausa de segurança")+" — "+tr("Vamos pausar a mesa. Não é necessário explicar o motivo."),{permanent:false});else if(message.getFlag(ID,"raisedHand")&&enabled("handTools"))ui.notifications.info((message.author?.name??message.speaker?.alias??"")+" — "+tr("Mão levantada"));});
