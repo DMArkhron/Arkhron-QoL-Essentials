@@ -1,5 +1,7 @@
 # 🧰 Arkhron — QoL Essentials — Foundry VTT
 
+[Português (Brasil)](README.md) · [English](README-EN.md) · [Español](README-ES.md) · [Русский](README-RU.md) · [Deutsch](README-DE.md) · [Français](README-FR.md) · [Italiano](README-IT.md)
+
 Organize o ritmo da sessão com relógios, desenhos temporários e ferramentas de participação.
 
 ## ✨ Por que usar?
