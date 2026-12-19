@@ -18,8 +18,8 @@ Marque pontos de interesse, acompanhe o tempo e organize pedidos de fala com fer
 
 | Requisito | Versão |
 | --- | --- |
-| Foundry VTT | 14 |
-| Arkhron — QoL Essentials | 0.3.3 |
+| Foundry VTT | 13.341 até V14 (faixa declarada no manifesto) |
+| Arkhron — QoL Essentials | 0.3.4 |
 | [Arkhron Hub](https://github.com/DMArkhron/Arkhron-Hub) | 0.8.3 ou superior |
 
 ## 📦 Instalação
@@ -35,7 +35,7 @@ https://raw.githubusercontent.com/DMArkhron/Arkhron-QoL-Essentials/main/module.j
 
 ### Instalação manual
 
-1. Baixe o [ZIP da versão 0.3.3](https://raw.githubusercontent.com/DMArkhron/Arkhron-QoL-Essentials/main/dist/arkhron-qol-v0.3.3.zip).
+1. Baixe o [ZIP da versão 0.3.4](https://github.com/DMArkhron/Arkhron-QoL-Essentials/releases/download/v0.3.4/arkhron-qol-v0.3.4.zip).
 2. Com o Foundry fechado, extraia o conteúdo para `Data/modules/arkhron-qol`.
 3. Confira se o manifesto está em `Data/modules/arkhron-qol/module.json`.
 4. Abra o Foundry e ative o módulo no mundo.
