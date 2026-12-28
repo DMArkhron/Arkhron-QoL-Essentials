@@ -1,4 +1,5 @@
 import {STROKE_LIFETIME,PING_LIFETIME,MAX_POINTS,MAX_STROKES,normalizeStroke,handQueue,pingPosition,strokeOpacity} from "./table-model.mjs";
+import {renderHands,removeHands,portrait} from "./hands-view.mjs";
 const ID="arkhron-qol",CHANNEL="module."+ID;
 let tr,layer,mode=null,stroke=null,oldCursor="",board,handDialog=null;
 const drawings=new Map(),pings=new Map(),recent=new Map();
@@ -28,6 +29,7 @@ function showStroke(raw){
  drawings.set(data.id,{graphics:g,started:performance.now(),timer:setTimeout(()=>removeStroke(data.id),STROKE_LIFETIME)});
  if(fadeFrame===null)fadeFrame=requestAnimationFrame(updateFade);
 }
+export {endMode as cancelCanvasMode};
 function endMode(){if(stroke){clearGraphic(stroke.graphics);stroke=null;}if(board)board.style.cursor=oldCursor;board=null;mode=null;selectedControl=null;}
 function startMode(next){
  if(mode===next){endMode();return;}
@@ -105,14 +107,12 @@ async function sendNotice(kind){
  await ChatMessage.create({speaker:ChatMessage.getSpeaker({alias:game.user.name}),content:'<div class="aq-table-notice '+(kind==="pause"?"aq-safety":"aq-hand")+'"><strong><i class="fa-solid '+(kind==="pause"?"fa-hand":"fa-hand-paper")+'"></i> '+escape(title)+'</strong><p>'+escape(body)+'</p></div>',flags:{[ID]:{[flag]:true}}});
 }
 const raised=()=>handQueue(game.users.map(u=>({id:u.id,name:u.name,isGM:u.isGM,active:u.active,hand:u.getFlag(ID,"raisedHand")})),game.world.id);
+const cssColor=c=>{const text=typeof c==="string"?c:c?.css;return /^#[0-9a-f]{6}$/i.test(text??"")?text:"#e4bc75";};
+async function lowerHand(id){const user=game.users.get(id);if(user&&enabled("handTools")&&(game.user.isGM||user.id===game.user.id))await user.unsetFlag(ID,"raisedHand");}
 function renderRaisedHands(){
- document.querySelector(".aq-raised-hands")?.remove();
- if(!enabled("handTools"))return;
- const queue=raised();if(!queue.length)return;
- const node=document.createElement("div");node.className="aq-raised-hands";node.setAttribute("role","status");
- const heading=document.createElement("strong");heading.textContent=tr("Mão levantada");node.append(heading);
- for(const user of queue){const row=document.createElement("div"),icon=document.createElement("i");icon.className="fa-solid fa-hand";icon.setAttribute("aria-hidden","true");row.append(icon,document.createTextNode(" "+user.name));node.append(row);}
- const players=document.querySelector("#players");if(players)players.append(node);else{node.classList.add("aq-raised-fallback");document.body.append(node);}
+ if(!enabled("handTools")){removeHands();return;}
+ const entries=raised().map(({id,name,hand})=>{const user=game.users.get(id),actor=user?.character;return {id,name,character:actor&&actor.name!==name?actor.name:"",image:portrait(actor?.img,user?.avatar),color:cssColor(user?.color),at:hand.at,canLower:game.user.isGM||id===game.user.id};});
+ renderHands(entries,{tr,now:()=>game.time.serverTime??Date.now(),onLower:lowerHand,onMore:game.user.isGM?openHands:null});
 }
 const QueueBase=foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.api.ApplicationV2);
 class SpeakingQueue extends QueueBase{
@@ -120,7 +120,7 @@ class SpeakingQueue extends QueueBase{
  static PARTS={main:{template:"modules/arkhron-qol/templates/speaking-queue.hbs"}};
  get title(){return tr("Fila de fala");}
  async _prepareContext(){return {title:tr("Fila de fala"),hint:tr("Selecione quem recebeu a palavra para baixar sua mão."),empty:tr("Nenhuma mão levantada."),ack:tr("Baixar mão"),users:raised().map((u,i)=>({...u,number:i+1}))};}
- _onRender(context,options){super._onRender(context,options);for(const b of this.element.querySelectorAll("[data-ack]"))b.addEventListener("click",async()=>{if(!game.user.isGM||!enabled("handTools"))return;const user=game.users.get(b.dataset.ack);if(user)await user.unsetFlag(ID,"raisedHand");this.render();});}
+ _onRender(context,options){super._onRender(context,options);for(const b of this.element.querySelectorAll("[data-ack]"))b.addEventListener("click",async()=>{if(!game.user.isGM)return;await lowerHand(b.dataset.ack);this.render();});}
 }
 function openHands(){if(!game.user.isGM||!enabled("handTools"))return;handDialog??=new SpeakingQueue();handDialog.render({force:true});}
 async function toggleHand(){

@@ -13,15 +13,17 @@ Marque pontos de interesse, acompanhe o tempo e organize pedidos de fala com fer
 - ⏱️ **Relógios da sessão** — Use temporizador, cronômetro ou contador manual com meta opcional.
 - ✏️ **Lápis temporário** — Desenhe sobre a cena. O traço aparece por cinco segundos e se apaga gradualmente.
 - 📍 **Ping do mestre** — Destaque o ponto marcado por quatro segundos e direcione a câmera de quem está na cena.
-- ✋ **Levantar a mão** — Jogadores sinalizam que querem falar e o mestre pode acompanhar a fila.
+- ✋ **Levantar a mão** — Jogadores sinalizam que querem falar. A fila aparece junto da lista de jogadores, com retrato, ordem e tempo de espera.
 - ⏸️ **Pedido de pausa** — Envie um aviso público de pausa ao chat.
+- 💡 **Visão do mestre** — Clareie a cena, revele a névoa e veja todos os tokens, só na tela do mestre. Use Ctrl+G ou o botão direito no ícone de iluminação. Os tokens que não seriam vistos normalmente aparecem hachurados.
+- 🖍️ **Destacar interface** — Aponte um botão, item ou mensagem na tela dos outros. Use o marcador nos controles de token ou Ctrl + clique do meio. Pelo botão direito na lista de jogadores, você destaca só para uma pessoa. O mestre escolhe a cor nas configurações.
 
 ## ⚙️ Compatibilidade
 
 | Requisito | Versão |
 | --- | --- |
 | Foundry VTT | 13.341 até V14 (faixa declarada no manifesto) |
-| Arkhron — QoL Essentials | 0.3.4 |
+| Arkhron — QoL Essentials | 0.5.2 |
 | [Arkhron Hub](https://github.com/DMArkhron/Arkhron-Hub) | 0.8.3 ou superior |
 
 ## 📦 Instalação
@@ -37,7 +39,7 @@ https://raw.githubusercontent.com/DMArkhron/Arkhron-QoL-Essentials/main/module.j
 
 ### Instalação manual
 
-1. Baixe o [ZIP da versão 0.3.4](https://github.com/DMArkhron/Arkhron-QoL-Essentials/releases/download/v0.3.4/arkhron-qol-v0.3.4.zip).
+1. Baixe o [ZIP da versão 0.5.2](https://github.com/DMArkhron/Arkhron-QoL-Essentials/releases/download/v0.5.2/arkhron-qol-v0.5.2.zip).
 2. Com o Foundry fechado, extraia o conteúdo para `Data/modules/arkhron-qol`.
 3. Confira se o manifesto está em `Data/modules/arkhron-qol/module.json`.
 4. Abra o Foundry e ative o módulo no mundo.
@@ -66,6 +68,10 @@ Abra uma [**Issue**](https://github.com/DMArkhron/Arkhron-QoL-Essentials/issues)
 ## 👤 Créditos
 
 **Desenvolvido por DM Arkhron** como módulo independente para o Foundry VTT.
+
+A visão do mestre é adaptada do [GM Vision](https://github.com/dev7355608/gm-vision), de dev7355608, sob a [licença MIT](LICENSES/GM-Vision.MIT.txt).
+
+O destaque da interface é adaptado do [Remote Highlight UI](https://github.com/shemetz/remote-highlight-ui), de shemetz, sob a [licença MIT](LICENSES/Remote-Highlight-UI.MIT.txt).
 
 ## Licença
 

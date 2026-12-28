@@ -1,6 +1,8 @@
 import {MODES,createClock,readClock,displayClock,changeClock,visibleClocks,clampHudPosition} from "./model.mjs";
 import {LANGUAGES,translate} from "./i18n.mjs";
 import {registerTableSettings,initTableTools,tableAPI} from "./table-tools.mjs";
+import {registerGMVision,toggleGMVision,isGMVisionAvailable,isGMVisionActive} from "./gm-vision.mjs";
+import {registerHighlight,toggleHighlight,isHighlightAvailable} from "./highlight.mjs";
 const ID="arkhron-qol";
 const tr=key=>translate(key,game.settings.get(ID,"language"));
 const {ApplicationV2,HandlebarsApplicationMixin,DialogV2}=foundry.applications.api;
@@ -135,6 +137,8 @@ function openClocks(){unlockAudio();panel??=new ClockPanel();panel.render({force
 Hooks.once("init",()=>{
   game.settings.register(ID,"language",{name:"QoL Essentials — Language / Idioma / Язык",hint:"Português (Brasil) • English • Español • Русский • Deutsch • Français • Italiano",scope:"client",config:true,type:String,choices:LANGUAGES,default:"en",requiresReload:true});
   registerTableSettings(tr);
+  registerGMVision(tr);
+  registerHighlight(tr);
   Handlebars.registerHelper("aqT",tr);
   game.settings.register(ID,"publicClocks",{scope:"world",config:false,type:Array,default:[],onChange:refresh});
   game.settings.register(ID,"privateClocks",{scope:"client",config:false,type:Object,default:{},onChange:refresh});
@@ -142,4 +146,5 @@ Hooks.once("init",()=>{
   game.settings.register(ID,"showHud",{name:tr("Exibir relógios na cena"),hint:tr("Mostra os relógios disponíveis em um painel móvel."),scope:"client",config:true,type:Boolean,default:true,onChange:renderHud});
   game.settings.register(ID,"sound",{name:tr("Som dos alarmes"),hint:tr("Reproduzir um toque quando um relógio com alarme for concluído."),scope:"client",config:true,type:Boolean,default:true});
 });
-Hooks.once("ready",()=>{game.modules.get(ID).api={openClocks,...tableAPI};initTableTools();positions={...(prefs("hudPositions")[layoutKey()]??{})};document.addEventListener("pointerdown",unlockAudio,{once:true});window.addEventListener("resize",()=>{if(!drag)renderHud();});renderHud();tick();interval=setInterval(tick,250);});
+const availability={toggleGMVision:isGMVisionAvailable,toggleHighlight:isHighlightAvailable};
+Hooks.once("ready",()=>{game.modules.get(ID).api={openClocks,...tableAPI,toggleGMVision,isGMVisionActive,toggleHighlight,isToolEnabled:method=>Object.hasOwn(availability,method)?availability[method]():tableAPI.isToolEnabled(method)};initTableTools();positions={...(prefs("hudPositions")[layoutKey()]??{})};document.addEventListener("pointerdown",unlockAudio,{once:true});window.addEventListener("resize",()=>{if(!drag)renderHud();});renderHud();tick();interval=setInterval(tick,250);});
